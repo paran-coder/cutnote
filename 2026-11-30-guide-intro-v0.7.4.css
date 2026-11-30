@@ -1,0 +1,15 @@
+/* Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0; Cutnote guide adaptation. */
+.user-guide .guide-overview h2{font-size:28px;line-height:1.4;max-width:32ch;margin-bottom:20px}
+.user-guide .guide-overview .guide-kicker{margin-bottom:12px}
+.user-guide .guide-overview>p{max-width:80ch}
+.user-guide .guide-results{margin:0}
+.user-guide .guide-results>div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+.user-guide .guide-results>div:first-child{padding-top:0;border-top:0}
+.user-guide .guide-results>div:last-child{padding-bottom:0}
+.user-guide .guide-results dt{font-weight:500;color:var(--ink)}
+.user-guide .guide-results dd{margin:0;color:var(--secondary);max-width:80ch;line-height:1.8}
+.user-guide .guide-boundary{padding-top:20px;margin-top:24px;border-top:1px solid var(--line);color:var(--secondary)}
+@media(max-width:720px){
+ .user-guide .guide-overview h2{font-size:24px}
+ .user-guide .guide-results>div{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 0}
+}
