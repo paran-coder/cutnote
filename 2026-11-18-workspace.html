@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko" prefix="og: https://ogp.me/ns#">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:43187; frame-src http://127.0.0.1:43187; worker-src 'self'; media-src blob:; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>컷노트(Cutnote) · 영상 분석과 리메이크 가이드</title>
+<meta name="description" content="컷노트(Cutnote)는 사용자 PC에서 영상의 컷·제작 방식·자막을 분석하고 리메이크 계획을 정리하는 영상 작업공간입니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="컷노트(Cutnote)">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="컷노트(Cutnote) · 영상 분석과 리메이크 가이드">
+<meta property="og:description" content="컷노트(Cutnote)는 사용자 PC에서 영상의 컷·제작 방식·자막을 분석하고 리메이크 계획을 정리하는 영상 작업공간입니다.">
+<meta property="og:url" content="/">
+<meta property="og:image" content="/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="컷노트(Cutnote)의 영상 미리보기, 컷 타임라인, 제작 방식 분석과 리메이크 계획을 보여주는 작업공간">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="컷노트(Cutnote) · 영상 분석과 리메이크 가이드">
+<meta name="twitter:description" content="컷노트(Cutnote)는 사용자 PC에서 영상의 컷·제작 방식·자막을 분석하고 리메이크 계획을 정리하는 영상 작업공간입니다.">
+<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:image:alt" content="컷노트(Cutnote)의 영상 미리보기, 컷 타임라인, 제작 방식 분석과 리메이크 계획을 보여주는 작업공간">
+<link rel="canonical" href="/">
+<!-- 공개 도메인 확정 후 canonical, og:url, og:image 및 twitter:image를 실제 사이트의 절대주소로 적용하세요. --><link rel="stylesheet" href="./2026-11-18-workspace.css?v=0.7.1">
+</head>
+<body>
+<aside class="rail"><a class="brand" href="./"><b>C</b> 컷노트(Cutnote)</a><button id="bridge-connect" type="button"><span id="bridge-state">연결안됨</span></button><button id="new">새 프로젝트</button><button id="restore">프로젝트 복원</button><input type="file" id="backup-file" accept=".reaproject" hidden><p class="sub">이 브라우저의 프로젝트</p><div id="projects"></div><small>영상과 결과는 이 기기에 저장됩니다.</small></aside>
+<main><header><div><p class="sub" id="kind">예시 분석</p><div class="project-heading"><h1 id="title">제품 소개 영상</h1><button id="rename" type="button" aria-label="프로젝트 이름 변경" title="프로젝트 이름 변경">✎</button></div></div><div class="exports" id="project-actions" hidden><button id="add-video">영상 추가</button><button id="backup">백업</button><button id="delete-project" type="button">프로젝트 삭제</button></div></header>
+
+<div id="status" role="status"></div><p id="active-job-notice" class="sub" role="status" hidden></p><p id="analysis-completeness" class="sub" hidden></p><p id="user-review-notice" class="sub" hidden></p><p id="workflow-notice" class="sub" hidden>이 기록은 변경 전 분석 결과입니다. 새 원본 분석은 ‘영상 분석 → 전체 다시 분석’에서 실행하세요. 저장된 결과를 열면 기존 기록을 유지합니다.</p><div id="analysis-progress" hidden><progress id="progress"></progress><button id="stop-analysis" type="button">분석 중단</button></div>
+<section class="card library" id="library" hidden><h2>프로젝트 영상 <span id="video-count"></span></h2><p id="empty-project">영상 추가를 눌러 첫 영상을 저장하세요.</p><div class="exports" id="video-controls" hidden><label>영상 <select id="video-select"></select></label><label>분석 기록 <select id="history"></select></label><button id="rerun" hidden>전체 다시 분석</button></div><p id="empty-analysis" hidden>영상이 저장됐습니다. 영상 분석을 눌러 첫 분석 기록을 만드세요.</p></section>
+<div class="analysis-tools" role="group" aria-label="분석 도구">
+<button id="native-analyze" type="button" hidden>영상 분석</button><button id="native-report" type="button" hidden>원본 보고서 열기</button>
+
+<details class="action-menu" hidden><summary>이전 브라우저 측정</summary><div class="menu-items">
+<button id="estimate" type="button" hidden>전체 컷 그래픽 단서 측정</button>
+<button id="observe-motion" type="button" hidden>전체 컷 움직임 측정</button>
+<button id="measure-audio" type="button" hidden>전체 컷 오디오 측정</button>
+<p class="sub">기존 컷과 AI 판정을 유지합니다. 선택한 측정 항목만 새 결과로 갱신합니다.</p></div></details>
+</div>
+<div id="analysis-view">
+<div class="result-navigation">
+<nav aria-label="결과 보기"><button data-tab="cuts" aria-pressed="true">컷별 분석</button><button data-tab="original-result" id="original-report-tab" aria-pressed="false" hidden>원본 보고서</button><button data-tab="subtitles-result" aria-pressed="false">자막</button><button data-tab="summary" aria-pressed="false">전체 요약</button><button data-tab="remake" aria-pressed="false">리메이크 가이드</button><details class="action-menu report-actions"><summary>내보내기</summary><div class="menu-items"><button id="html">HTML 보고서</button><button id="md">VIDEO.md</button><button id="video-package" type="button">분석 패키지 다운로드</button><button id="html-original" type="button" hidden>원본 HTML</button><button id="md-original" type="button" hidden>원본 VIDEO.md</button><button id="package-original" type="button" hidden>원본 분석 패키지</button><button id="srt" hidden>SRT 자막</button><button id="ass" type="button" hidden>ASS 자막</button></div></details></nav>
+</div>
+<section id="original-result" class="card" hidden><h2>원본 분석 보고서</h2><p id="original-report-state" role="status"></p><iframe id="original-report-frame" data-rea-report title="원본 rea-video 분석 보고서" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer" hidden></iframe></section>
+<section id="cuts" class="grid">
+<section class="card"><h2>컷 목록 <span id="count"></span></h2><div id="shots"></div></section>
+<section class="card player"><h2>영상 미리보기</h2><div class="screen"><video id="video" controls hidden></video><div id="demo"><span id="scene"></span><strong id="demo-time"></strong></div></div><div class="timeline" id="timeline" aria-label="컷 타임라인"></div></section>
+<section class="card"><h2>컷 검토</h2><div id="evidence"></div>
+<div id="review-panel" hidden>
+<div id="automatic-evidence"></div>
+<div id="temporal-evidence" hidden></div>
+<div id="review-frames" aria-label="검토용 프레임"></div>
+<p id="frame-status" role="status"></p>
+<button id="open-subtitles" type="button">이 컷의 한글 자막</button>
+<p id="subtitle-summary" role="status"></p>
+<form id="review-form">
+<label>제작 방식 직접 수정 (선택) <select id="review-kind"><option value="">자동 분석 결과 유지</option><option>실사</option><option>AI 영상</option><option>3D</option><option>코드 / 모션 그래픽</option><option>혼합</option><option>기타</option></select></label>
+<label>카메라 움직임 <input id="review-camera" maxlength="120" placeholder="예: 인물을 따라 후진"></label>
+<label>검토 메모 <textarea id="review-note" maxlength="1500" rows="3"></textarea></label>
+<button id="review-save" type="submit">검토 저장</button>
+<p id="review-status" role="status"></p>
+</form></div></section>
+</section>
+<section class="card notes" id="subtitles-result" hidden><h2>분석된 자막</h2><p>원본 분석에서 추출된 자막을 확인하고 수정합니다. 자막을 추출하지 못한 경우에는 결과가 비어 있을 수 있습니다.</p><div id="subtitle-results" role="status"></div><button id="subtitle-timeline" type="button" hidden>자막 확인·편집</button></section><section class="card notes" id="summary" hidden></section><section class="card notes" id="remake" hidden></section>
+</div>
+</main>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">프로젝트 삭제</h2><p id="delete-description"></p><p>이 브라우저에 저장한 영상·분석 기록·메모를 삭제합니다. PC의 원본 영상, 로컬 엔진 결과와 내려받은 백업 파일은 유지됩니다.</p><div class="exports"><button id="delete-cancel" type="button">취소</button><button id="delete-confirm" type="button">프로젝트 삭제</button></div></dialog><dialog id="project-dialog"><form id="project-form"><h2 id="project-dialog-title">새 프로젝트</h2><label>프로젝트 이름 <input id="project-name" maxlength="100" required></label><div class="exports"><button id="project-cancel" type="button">닫기</button><button id="project-save" type="submit">저장</button></div></form></dialog>
+<dialog id="picker"><h2>영상 분석</h2><label hidden>분석 엔진 <select id="analysis-engine"><option value="native">원본 rea-video · 사용자 PC</option></select></label><label>동영상 <input type="file" id="source" required accept="video/*"></label><p id="picker-source-state" role="status"></p><label hidden>분석 범위 <select id="scope"><option value="all">전체 영상</option><option value="range">선택 구간</option></select></label><div id="range-fields" hidden><label>시작 (초) <input id="range-start" type="number" min="0" step="any" value="0"></label><label>끝 (초) <input id="range-end" type="number" min="0" step="any"></label></div><label>프레임 샘플링 <select id="fps"><option>24</option><option selected>30</option><option>60</option></select> 회/초</label><div id="native-options">
+<label>작업 방식 <select id="native-mode" aria-describedby="review-mode-note"><option value="auto">저장된 결과 열기 (AI 호출 없음)</option><option value="resume">중단된 작업 재개</option><option value="force" selected>새로 전체 분석 (구독 AI 사용)</option></select></label><p id="review-mode-note" aria-live="polite"></p>
+<label>분석 AI <select id="native-provider"><option value="codex">Codex · ChatGPT 구독</option><option value="claude">Claude Code 구독</option></select></label>
+<label>화면 자막 언어 <select id="ocr-language"><option value="ko">한국어·영어</option><option value="zh">중국어·영어</option><option value="ja">일본어</option></select></label><label><input id="native-stems" type="checkbox" checked>원본 오디오 분리 사용 (최초 모델 다운로드)</label>
+<p>영상과 보고서는 PC에 저장됩니다. AI 화면 검토 시 선택한 AI 제공사로 프레임과 프롬프트가 전달됩니다.</p>
+</div><div class="exports"><button id="cancel">닫기</button><button id="run">분석 시작</button></div></dialog>
+<dialog id="bridge-dialog" aria-labelledby="bridge-title">
+<h2 id="bridge-title">사용자 PC 분석 연결</h2>
+<p>처음 연결한다면 아래 도구를 받아 실행하세요. 이미 설치된 구성요소부터 확인하고, 없거나 지원 버전보다 낮은 항목만 공식 배포처에서 설치합니다.</p>
+<label>연결할 구독 AI <select id="bridge-provider"><option value="codex">Codex · ChatGPT 구독</option><option value="claude">Claude Code 구독</option></select></label>
+<button id="bridge-download" class="pc-setup-primary" type="button">PC 연결 도구 받기 · Windows</button>
+<ol class="pc-setup-steps"><li>받은 CMD를 실행하고 명령창의 점검·설치 진행을 확인합니다.</li><li>선택한 CLI에서 구독 계정으로 직접 로그인합니다.</li><li>이 사이트 연결을 승인한 뒤 이 화면으로 돌아옵니다.</li></ol>
+<p id="bridge-setup-detail" role="status" aria-live="polite">설치 중에는 AI 분석·번역을 실행하지 않습니다. 웹사이트로 설치 로그나 개인 파일을 보내지 않습니다.</p>
+<div class="exports"><button id="bridge-check" type="button">연결 재시도</button><button id="bridge-close" type="button">닫기</button></div>
+<p id="bridge-detail" role="status"></p><button id="bridge-sync" type="button">로컬 분석 결과 가져오기</button>
+<a href="./2026-11-19-user-guide.html" target="_blank">사용안내</a>
+</dialog>
+<dialog id="subtitle-dialog" aria-labelledby="subtitle-title">
+<form id="subtitle-form">
+<h2 id="subtitle-title">한글 자막 검토</h2><p id="subtitle-range"></p>
+<video id="subtitle-preview" controls playsinline></video>
+<p>화면 아래쪽 한 줄 자막을 읽습니다. 후보의 문구와 시간은 저장 전에 수정할 수 있습니다.</p>
+<label>인식 범위 <select id="subtitle-scope"><option value="all">전체 분석 범위</option><option value="range">선택 구간</option></select></label>
+<div id="subtitle-range-fields" hidden><label>시작 (초) <input id="subtitle-from" type="number" step="any" min="0"></label><label>끝 (초) <input id="subtitle-to" type="number" step="any" min="0"></label></div>
+<fieldset id="subtitle-ass-style" hidden><legend>ASS 출력 스타일</legend><label>글꼴 <select id="subtitle-font"><option>Malgun Gothic</option><option>Arial</option><option>sans-serif</option></select></label><label>크기 <input id="subtitle-size" type="number" min="12" max="96" value="36"></label><label>글자색 <input id="subtitle-color" type="color" value="#ffffff"></label></fieldset>
+<div class="exports"><button id="subtitle-read" type="button">한글 자막 읽기</button><button id="subtitle-add" type="button">직접 추가</button><button id="subtitle-stop" type="button" hidden>인식 중단</button></div>
+<p id="subtitle-status" role="status"></p>
+<div id="subtitle-rows"></div>
+<div class="exports"><button id="subtitle-close" type="button">닫기</button><button id="subtitle-save" type="submit">자막 저장</button></div>
+</form></dialog>
+<script type="module" src="./2026-11-18-workspace.mjs?v=0.7.1"></script></body></html>
