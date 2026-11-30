@@ -27,10 +27,13 @@
 <link rel="stylesheet" href="./2026-11-30-guide-intro-v0.7.4.css">
 
 <script defer src="./2026-11-30-analytics-v0.7.2.js"></script>
+<link rel="stylesheet" href="./2026-12-01-guide-layout-v0.7.5.css">
 </head>
-<body class="user-guide">
-<main>
-<header><div><p class="sub">Cutnote v0.7.4</p><h1>사용안내</h1></div><a href="./2026-11-18-workspace.html">작업공간으로</a></header>
+<body class="user-guide guide-standalone">
+<aside class="rail guide-rail"><a class="brand" href="./2026-11-18-workspace.html"><b>C</b> 컷노트(Cutnote)</a><a class="guide-workspace-link" href="./2026-11-18-workspace.html">작업공간으로</a><p class="guide-rail-title">사용안내 목차</p><nav aria-label="사용안내 목차"><a href="#about-cutnote">컷노트 소개</a><a href="#cutnote-uses">활용 상황</a><a href="#cutnote-results">분석 결과</a><a href="#cutnote-workflow">결과 활용</a><a href="#guide-pc">PC 연결</a><a href="#guide-projects">프로젝트 관리</a><a href="#guide-analysis">분석과 제작 준비</a><a href="#guide-audio">자막과 음성</a><a href="#guide-export">저장과 내보내기</a></nav><small>영상을 읽고 제작을 준비하는 작업공간</small></aside>
+<main class="guide-content">
+<header><div><p class="sub">Cutnote v0.7.5</p><h1>사용안내</h1></div><a href="./2026-11-18-workspace.html" data-guide-return>작업공간으로 돌아가기</a></header>
+<nav class="guide-index" aria-label="안내 바로가기"><a href="#about-cutnote">컷노트 소개</a><a href="#cutnote-results">분석 결과</a><a href="#guide-pc">PC 연결</a><a href="#guide-analysis">분석과 제작 준비</a><a href="#guide-export">저장과 내보내기</a></nav>
 
 
 <section class="card guide-overview" id="about-cutnote" aria-labelledby="about-title">
@@ -71,7 +74,7 @@
 <p class="guide-boundary">제작 방식은 영상에서 관찰한 근거에 따른 추정이며, 실제 사용된 제작 도구를 확인한 결과는 아닙니다. 리메이크 가이드는 소재·작업·프롬프트를 정리하는 제작 준비 자료입니다. 제작 도구 선택과 최종 편집은 사용자가 진행합니다.</p>
 </section>
 
-<section class="card">
+<section class="card" id="guide-pc">
 <h2>처음 PC 연결하기</h2>
 <p class="guide-caption">Windows에서 한 번 설정하면 다음부터 자동으로 연결합니다</p>
 <ol>
@@ -85,19 +88,19 @@
 <p>Python은 로컬 원본 엔진 실행에 필요합니다. 연결 도구가 기존 설치부터 확인하므로 처음부터 따로 설치할 필요는 없습니다. 수동 설치가 필요하면 아래 공식 링크를 참고하세요. 실제 새 PC 전체 설치와 운영 사이트 연결은 별도 검증이 남아 있습니다.</p>
 </section>
 
-<section class="card">
+<section class="card" id="guide-projects">
 <h2>기존 설치와 프로젝트를 계속 사용하기</h2>
 <p>연결 도구는 사용자 앱 폴더의 <code>Cutnote</code> 설치를 먼저 확인합니다. 해당 폴더가 없고 이전 <code>REA Video</code> 설치가 있으면 기존 설치를 그대로 재사용합니다. 새 설치는 <code>Cutnote</code> 폴더에 준비하며 기존 프로젝트나 분석 결과를 옮기지 않습니다.</p>
 <p>설정 이후에는 Windows 로그인 시 PC 연결 도구가 백그라운드로 시작되고 웹페이지가 자동 연결합니다. 창을 매번 열 필요가 없습니다. 자동 실행 해제는 Windows 설정 → 앱 → 시작 프로그램에서 Cutnote를 끄세요. 도구가 없거나 복구가 필요할 때만 작업공간의 <strong>처음 PC 연결 설정 · Windows</strong>를 사용하세요. 이 웹사이트에서 받은 연결 도구에 현재 사이트 주소와 선택한 AI가 포함됩니다. 수동 구성요소가 필요한 경우 <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a>, <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>, <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">FFmpeg</a>의 공식 배포처를 참고하세요.</p>
 </section>
 
-<section class="card">
+<section class="card" id="guide-analysis">
 <h2>분석과 리메이크 계획</h2>
 <p><strong>새 프로젝트</strong>를 만든 뒤 영상을 추가하면 분석 전에도 영상이 저장됩니다. <strong>영상 분석</strong>에서 저장 결과 사용, 중단 작업 재개 또는 전체 다시 분석을 고릅니다. 이전 영상과 측정 설정을 확인할 수 있어야 중단 작업을 재개할 수 있습니다.</p>
 <p>컷별 분석, 자막, 전체 요약과 원본 보고서를 확인합니다. <strong>리메이크 가이드</strong>에서 모델과 범위를 선택하고, 필요하면 교체 자료와 메모를 넣어 계획을 저장합니다. 계획은 프롬프트 검토와 파일 준비에 사용합니다.</p>
 </section>
 
-<section class="card">
+<section class="card" id="guide-audio">
 <h2>음성 전사와 실제 청취의 범위</h2>
 <p><strong>화면 자막(OCR)과 음성 전사(ASR)는 서로 다른 근거입니다.</strong> 화면에 보이는 글자를 읽었다고 해서 대사나 가사를 들은 것은 아닙니다. 오디오 파일이 만들어졌거나 음악·음성 신호가 감지되어도 실제 청취와 의미 확인이 완료된 것은 아닙니다.</p>
 <p>원본 엔진의 선택 기능 <code>rea-video[asr]</code>는 <code>sherpa-onnx</code>와 SenseVoice로 중국어·영어·일본어·한국어·광둥어를 전사합니다. PC 연결 도구는 OCR·ASR 선택 패키지를 함께 준비하도록 구성되어 있지만, 이전 설치 환경에는 ASR이 빠져 있을 수 있습니다. 환경 점검의 ASR 상태에서 패키지 없음·모델 없음·의존성 감지를 구분합니다. 의존성 감지는 실제 음성 인식 성공을 보장하지 않습니다.</p>
@@ -105,12 +108,12 @@
 <p>ASR이 성공해도 전사는 기계 인식 결과이며 음악·중첩 음성 때문에 잘못 인식할 수 있습니다. 전사에 없는 대사·가사·효과음의 의미, 음색과 감정은 실제 청취 근거가 없으면 <strong>미확인</strong>으로 남깁니다. 음성 전사가 없다는 이유만으로 영상에 말소리가 없다고 단정하지 않습니다.</p>
 </section>
 
-<section class="card">
+<section class="card" id="guide-export">
 <h2>내보내기와 프로젝트 복원</h2>
 <p><strong>내보내기</strong>에서 선택한 기록의 HTML, VIDEO.md, 분석 패키지 ZIP 또는 자막을 저장합니다. <strong>백업</strong>에서 내보낸 <code>.reaproject</code>를 <strong>프로젝트 복원</strong>으로 열면 새 프로젝트에 가져옵니다. 원본 엔진의 전체 산출물은 분석한 PC에 보관됩니다.</p>
 <p>정적 호스팅은 화면과 자산을 제공합니다. 구독 AI 분석 및 번역을 선택하면 로컬 CLI가 필요한 자료를 해당 제공사에 전달할 수 있습니다. 합성 자료와 모의 실행으로 로컬 기능을 점검했으며 실제 구독 분석과 다른 PC 설치, 원격 배포는 검증이 남아 있습니다.</p>
 </section>
-<section class="card"><h2>분석 엔진 출처와 라이선스</h2><p>컷노트(Cutnote)는 원본 <a href="https://github.com/JuneYaooo/rea-video/tree/538eb3a757db94826cb90c4297279e50c5dd0f83" target="_blank" rel="noopener">rea-video</a> 엔진을 사용합니다. 원본 엔진의 라이선스는 Apache-2.0이며 제품 이름 변경과 별개로 원본 출처와 라이선스를 유지합니다. <a href="./2026-11-29-third-party-sources-v0.5.0.md">제3자 소스 및 라이선스 안내</a>를 확인하세요.</p></section>
-<section><h2>자동 연결과 방문 통계</h2><p>최초 설치 실행과 브라우저 로컬 네트워크 접근 허용은 사용자가 진행해야 합니다. 설치 뒤에는 Windows 로그인 시 숨김 상태로 연결 도구가 실행됩니다. 분석이나 AI 호출은 자동으로 시작하지 않습니다.</p><p>운영 사이트에서는 Vercel Web Analytics로 페이지 방문 통계를 수집합니다. 프로젝트명·영상·분석 결과는 통계에 넣지 않으며 URL의 검색어와 해시도 제외합니다. 로컬 개발 화면에서는 통계를 전송하지 않습니다.</p></section></main>
+<section class="card" id="guide-license"><h2>분석 엔진 출처와 라이선스</h2><p>컷노트(Cutnote)는 원본 <a href="https://github.com/JuneYaooo/rea-video/tree/538eb3a757db94826cb90c4297279e50c5dd0f83" target="_blank" rel="noopener">rea-video</a> 엔진을 사용합니다. 원본 엔진의 라이선스는 Apache-2.0이며 제품 이름 변경과 별개로 원본 출처와 라이선스를 유지합니다. <a href="./2026-11-29-third-party-sources-v0.5.0.md">제3자 소스 및 라이선스 안내</a>를 확인하세요.</p></section>
+<section id="guide-privacy"><h2>자동 연결과 방문 통계</h2><p>최초 설치 실행과 브라우저 로컬 네트워크 접근 허용은 사용자가 진행해야 합니다. 설치 뒤에는 Windows 로그인 시 숨김 상태로 연결 도구가 실행됩니다. 분석이나 AI 호출은 자동으로 시작하지 않습니다.</p><p>운영 사이트에서는 Vercel Web Analytics로 페이지 방문 통계를 수집합니다. 프로젝트명·영상·분석 결과는 통계에 넣지 않으며 URL의 검색어와 해시도 제외합니다. 로컬 개발 화면에서는 통계를 전송하지 않습니다.</p></section></main>
 </body>
 </html>

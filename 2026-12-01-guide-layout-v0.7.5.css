@@ -1,0 +1,40 @@
+/* Unslop by Damir Sokolovsky (@heydamir), CC BY 4.0; Cutnote guide layout adaptation. */
+#workspace-view,#guide-view{min-width:0}
+#guide-view{width:100%}
+.guide-content{min-width:0;width:100%;max-width:1200px;margin:0 auto}
+.guide-content>header{margin-bottom:24px}
+.guide-content>header h1{font-size:32px;line-height:1.2}
+.guide-content>header>[data-guide-return]{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14px;text-decoration:none}
+.guide-content>.guide-index{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 32px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.guide-index a{min-height:32px;padding:4px 0;color:var(--secondary);font-size:14px;text-decoration:none}
+.guide-index a:hover{color:var(--accent-text)}
+.user-guide .guide-content>section{min-width:0;padding:32px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;scroll-margin-top:24px}
+.user-guide .guide-content>section h2{font-size:22px;margin:0 0 20px}
+.user-guide .guide-content>section p,.user-guide .guide-content>section li{max-width:92ch;line-height:1.8}
+.user-guide .guide-content>section ul,.user-guide .guide-content>section ol{margin:0 0 24px;padding-left:24px}
+.user-guide .guide-content>section li{margin:12px 0;padding-left:4px}
+.user-guide .guide-content>section li::marker{color:var(--accent-text);font-variant-numeric:tabular-nums}
+.user-guide .guide-content>section.guide-overview{padding:32px;margin:0 0 32px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:16px;background:var(--surface)}
+.guide-content>.guide-overview h2{max-width:36ch;font-size:28px;line-height:1.4;margin-bottom:20px}
+.guide-content>.guide-overview p{max-width:80ch}
+.guide-content code{font:13px/1.7 var(--font-mono);padding:2px 4px;background:var(--raised);border-radius:4px;overflow-wrap:anywhere}
+.guide-content .guide-results{margin:0}
+.guide-content .guide-results>div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+.guide-content .guide-results>div:first-child{padding-top:0;border-top:0}
+.guide-content .guide-results>div:last-child{padding-bottom:0}
+.guide-content .guide-results dt{font-weight:500;color:var(--ink)}
+.guide-content .guide-results dd{margin:0;color:var(--secondary);max-width:80ch;line-height:1.8}
+.guide-content .guide-boundary{padding-top:20px;margin-top:24px;border-top:1px solid var(--line);color:var(--secondary)}
+.guide-mode .rail #projects .list-button[aria-pressed=true]:not(.guide-button){background:transparent;border-color:transparent;color:var(--ink);box-shadow:none}
+.rail a.guide-button[aria-current=page]{background:var(--selected);color:var(--accent-text);border-color:var(--line);box-shadow:inset 3px 0 var(--accent)}
+.user-guide.guide-standalone{display:grid;grid-template-columns:240px minmax(0,1fr)}
+.guide-standalone>main.guide-content{max-width:1200px;padding:32px;margin:0 auto}
+.guide-rail .guide-rail-title{padding:16px 8px 0;font-size:13px;color:var(--muted)}
+.guide-rail nav{display:grid;gap:4px;align-content:start;overflow:auto}
+.guide-rail nav a{display:block;padding:8px 12px;border-radius:8px;color:var(--secondary);font-size:14px;text-decoration:none}
+.guide-rail nav a:hover{color:var(--accent-text);background:var(--raised)}
+.guide-rail>.guide-workspace-link{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+@media(max-width:900px){.user-guide.guide-standalone{display:block}.guide-rail{height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line)}.guide-rail .brand{margin:0 auto 0 0}.guide-rail nav,.guide-rail .guide-rail-title{display:none}.guide-standalone>main.guide-content{padding:24px}}
+@media(max-width:720px){.guide-content>header{align-items:center;gap:16px}.guide-content>header h1{font-size:28px}.guide-content>.guide-index{gap:8px 16px;margin-bottom:24px}.user-guide .guide-content>section{padding:24px 0}.user-guide .guide-content>section h2{font-size:20px}.user-guide .guide-content>section.guide-overview{padding:20px;margin-bottom:24px}.guide-content>.guide-overview h2{font-size:24px}.guide-content .guide-results>div{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 0}.guide-standalone>main.guide-content{padding:24px 16px}}
+
+.guide-content h1[tabindex="-1"]:focus{outline:none}

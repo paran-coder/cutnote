@@ -1,3 +1,4 @@
+import {createGuideNavigation} from './2026-12-01-guide-navigation-v0.7.5.mjs';
 import {styleReportHtml} from './2026-11-30-design-system-v0.7.3.mjs';
 import {wirePcSetup} from './2026-11-30-cutnote-pc-setup-v0.7.3.mjs';
 import {activeAnalysisJob,followActiveAnalysis} from './2026-11-30-analysis-recovery-v0.6.3.mjs';
@@ -25,6 +26,10 @@ import {remakeSettings} from "./2026-11-28-remake-settings-v0.5.0.mjs";
 
 const $ = (id) => document.getElementById(id);
 installPlaybackGuards();
+const guideNavigation=createGuideNavigation({workspace:$('workspace-view'),guide:$('guide-view'),pauseMedia:pausePageMedia,
+  onChange:open=>{for(const link of document.querySelectorAll('.guide-button')){if(open)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}},
+  onError:error=>{$('status').textContent=error.message;}
+});
 const archivedRunNotice="백업에 저장된 분석입니다. 원본 보고서와 계획 파일은 같은 영상의 로컬 분석 결과를 가져온 뒤 사용할 수 있습니다.";
 const localExportNotice="브라우저에 저장된 검토 기록입니다. 원본 엔진의 보고서·자산·계획 파일은 원본 내보내기에서 별도로 받을 수 있습니다.";
 const actionMenus=[...document.querySelectorAll(".action-menu")];
@@ -109,12 +114,12 @@ function renderProjects() {
     const button = element("button",project.name,"list-button");
     button.disabled = busy;
     button.setAttribute("aria-pressed",String((activeProject?.id ?? demo.id)===project.id));
-    button.onclick = () => openProject(project===demo ? null : project);
+    button.onclick = () => {guideNavigation.close({replace:true});openProject(project===demo ? null : project);};
     return button;
   }));
   const help=element("a","사용안내","list-button guide-button");
   help.href="./2026-11-19-user-guide.html";
-  help.target="_blank";
+  if(guideNavigation.isOpen)help.setAttribute("aria-current","page");
   $("projects").insertBefore(help,$("projects").children[1]??null);
 }
 function koText(text,native=current?.native){return koreanDisplay(native?.ko?.[text]??text);}
@@ -1195,3 +1200,6 @@ storage("readonly",store => store.getAll()).then(items => {
   projects = [...projects,...items.filter(item => !projects.some(project => project.id===item.id)).map(normalize)].sort((a,b)=>b.created-a.created);
   renderProjects();
 }).catch(() => {});
+
+// A direct #guide visit and browser Back/Forward use the same in-page view.
+guideNavigation.restore();

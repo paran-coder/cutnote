@@ -1,4 +1,4 @@
-# 컷노트(Cutnote) v0.7.4
+# 컷노트(Cutnote) v0.7.5
 
 이 폴더 전체를 새 GitHub 저장소 루트에 업로드하세요. Vercel은 Other 프레임워크, Root Directory `.`, Build Command 없음, Output Directory `.`로 설정합니다. 웹 파일은 저장소 루트에 있습니다.
 
