@@ -1,4 +1,5 @@
-import {wirePcSetup} from './2026-11-30-cutnote-pc-setup-v0.7.2.mjs';
+import {styleReportHtml} from './2026-11-30-design-system-v0.7.3.mjs';
+import {wirePcSetup} from './2026-11-30-cutnote-pc-setup-v0.7.3.mjs';
 import {activeAnalysisJob,followActiveAnalysis} from './2026-11-30-analysis-recovery-v0.6.3.mjs';
 import {monitorBridgeHealth} from './2026-11-30-bridge-health-v0.6.3.mjs';
 import {hasUserReview,effectiveProductionMix,reviewLabels,captureReview,completenessText} from './2026-11-30-user-review-v0.6.3.mjs';
@@ -252,7 +253,10 @@ function updateReviewPresentation(run){
 
 function executionReceipt(native){
   const execution=native.execution;
-  return execution?`원본 작업 · ${native.jobId} · ${execution.resumedFrom?'중단 작업 재개':'분석 기록'} · 저장 ${new Date(execution.completedAt).toLocaleString('ko-KR')}`:`원본 작업 · ${native.jobId} · 저장 시각 확인 중`;
+  const identity=native.jobId?`원본 작업 · ${native.jobId}`:'백업 분석 기록';
+  const completed=execution?.completedAt?new Date(execution.completedAt):null;
+  const saved=completed&&Number.isFinite(completed.getTime())?`저장 ${completed.toLocaleString('ko-KR')}`:'저장 시각 확인 중';
+  return execution?`${identity} · ${execution.resumedFrom?'중단 작업 재개':'분석 기록'} · ${saved}`:`${identity} · ${saved}`;
 }
 function analysisProvenancePanel(native){
   const panel=element('details','');panel.id='native-provenance';panel.append(element('summary','분석 절차 확인'));
@@ -264,11 +268,12 @@ function analysisProvenancePanel(native){
 
 function nativeSummaryDetails(native){
   const nodes=[],story=native.story;
-  if(story?.summary)nodes.push(element('h3','핵심 내용'),element('p',koText(story.summary,native)));
-  if(story?.hook)nodes.push(element('h3','도입부 구성'),element('p',koText(story.hook,native)));
-  if(story?.highlights?.length){const list=element('ul','');for(const point of story.highlights)list.append(element('li',koText(point,native)));nodes.push(element('h3','주요 표현 방식'),list);}
+  const topic=(title,...content)=>{const section=element('section','','summary-topic');section.append(element('h3',title),...content);nodes.push(section);};
+  if(story?.summary)topic('핵심 내용',element('p',koText(story.summary,native)));
+  if(story?.hook)topic('도입부 구성',element('p',koText(story.hook,native)));
+  if(story?.highlights?.length){const list=element('ul','');for(const point of story.highlights)list.append(element('li',koText(point,native)));topic('주요 표현 방식',list);}
   for(const [group,key,title] of [['camera','setups','카메라 구성'],['lighting','lighting_overall','전체 조명'],['grade','grade_overall','색감'],['editing','editing','편집']]){
-    const value=native.aspects?.[group]?.[key];if(typeof value==='string'&&value.trim())nodes.push(element('h3',title),element('p',koText(value,native)));
+    const value=native.aspects?.[group]?.[key];if(typeof value==='string'&&value.trim())topic(title,element('p',koText(value,native)));
   }
   return nodes;
 }
@@ -1125,7 +1130,7 @@ function localHtml(run) {
   charset.setAttribute("charset","utf-8");
   const csp=report.createElement("meta");
   csp.httpEquiv="Content-Security-Policy";
-  csp.content="default-src 'none'; base-uri 'none'; form-action 'none'";
+  csp.content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
   report.head.prepend(charset,csp);
   report.documentElement.lang="ko";
   report.body.append(element("h1",run.name),element("p",`${run.duration.toFixed(2)}초 · ${run.shots.length}개 컷`));
@@ -1140,7 +1145,7 @@ function localHtml(run) {
     ...(shot.temporal ? temporalLines(shot.temporal).map(line=>element("p",line)) : []),
     ...(shot.subtitles??[]).map(cue=>element("p",`자막 ${range(cue)} · ${cue.text}`)),
     ...(shot.review ? [element("p",reviewText(shot.review))] : [])));
-  return "<!doctype html>"+report.documentElement.outerHTML;
+  return styleReportHtml("<!doctype html>"+report.documentElement.outerHTML);
 }
 
 function localMarkdown(run) {

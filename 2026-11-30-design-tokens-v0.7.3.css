@@ -1,0 +1,27 @@
+/* Unslop by Damir Sokolovsky, CC BY 4.0; Cutnote adaptation. Generated from shared design module. */
+:root {
+  color-scheme:light;
+  --font-ui:"Segoe UI","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --canvas:#f6f5f3;
+  --surface:#ffffff;
+  --raised:#f1f0ee;
+  --ink:#191918;
+  --secondary:#51514d;
+  --muted:#686863;
+  --line:#deded9;
+  --accent:#cf4500;
+  --accent-text:#923809;
+  --selected:#fae9df;
+  --positive:#258447;
+  --negative:#9b241b;
+  --control-radius:8px;
+  --card-radius:16px;
+  --panel-radius:20px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  font-family:var(--font-ui);
+  font-size:15px;
+  line-height:1.6;
+  color:var(--ink);
+  background:var(--canvas);
+}

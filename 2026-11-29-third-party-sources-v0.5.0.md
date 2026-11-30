@@ -11,3 +11,8 @@
 웹의 여섯 배포 파일은 2026-11-29에 버전이 고정된 배포본과 SHA-256이 일치했습니다. 코드와 모델의 내용은 그대로 사용하고, 호스트에서 제공할 파일 경로와 이름 일부를 지정했습니다. rea-video는 고정 원본의 107개 핀과 대조합니다. Windows CRLF 체크아웃과 GitHub LF 원본의 줄바꿈 차이는 텍스트 정규화하여 확인합니다. 원본 엔진 코드·패키지명·저작권은 컷노트 이름 변경으로 수정하지 않습니다.
 
 Tesseract.js ESM·워커의 배포 고지는 각각 `tesseract.min.js.LICENSE.txt`와 `worker.min.js.LICENSE.txt`로 두 ZIP의 OCR 자산 폴더에 포함됩니다. 별도 파일로 번들 의존성 고지 전문과 학습 데이터 라이선스를 제공합니다. [번들 의존성 라이선스](2026-11-19-ocr-assets/2026-11-29-ocr-dependency-licenses-v0.5.0.txt)
+
+
+## Cutnote UI adaptation · Unslop
+
+Unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cutnote v0.7.3 adapts its spacing, typography, component and layout guidance while retaining Cutnote branding. Shared design tokens and report display styles include this attribution. Source: https://heydamir.design/unslop
