@@ -1,4 +1,4 @@
-import {wirePcSetup} from './2026-11-30-cutnote-pc-setup-v0.7.1.mjs';
+import {wirePcSetup} from './2026-11-30-cutnote-pc-setup-v0.7.2.mjs';
 import {activeAnalysisJob,followActiveAnalysis} from './2026-11-30-analysis-recovery-v0.6.3.mjs';
 import {monitorBridgeHealth} from './2026-11-30-bridge-health-v0.6.3.mjs';
 import {hasUserReview,effectiveProductionMix,reviewLabels,captureReview,completenessText} from './2026-11-30-user-review-v0.6.3.mjs';
@@ -743,21 +743,28 @@ $("stop-analysis").onclick = () => {
   $("status").textContent="중단 요청 중";
 };
 
-$("bridge-connect").onclick=()=>{$('bridge-provider').value=$('native-provider').value;$("bridge-dialog").showModal();$("bridge-check").click();};
+function openBridgePanel(){ $('bridge-dialog').hidden=false;$('bridge-dialog').scrollIntoView({block:'nearest'}); }
+function closeBridgePanel(){ $('bridge-dialog').hidden=true;stopSetupPolling(); }
+Object.defineProperty($('bridge-dialog'),'open',{get:()=>!$('bridge-dialog').hidden});
+$("bridge-connect").onclick=async()=>{
+  $('bridge-provider').value=$('native-provider').value;
+  try{displayEnvironment(await connectBridge());closeBridgePanel();}
+  catch(error){displayBridgeError(error);openBridgePanel();}
+};
 $('bridge-provider').onchange=()=>{$('native-provider').value=$('bridge-provider').value;};
 $('native-provider').addEventListener('change',()=>{$('bridge-provider').value=$('native-provider').value;});
 let setupPolling;
 function stopSetupPolling(){clearInterval(setupPolling);setupPolling=undefined;}
-wirePcSetup({button:$('bridge-download'),status:$('bridge-setup-detail'),origin:()=>location.origin,provider:()=>$('bridge-provider').value,
+wirePcSetup({button:$('bridge-download'),status:$('bridge-setup-detail'),origin:()=>location.origin,provider:()=>$('bridge-provider').value,tryConnect:connectBridge,onConnected:status=>{displayEnvironment(status);closeBridgePanel();},
   save:(cmd,name)=>{const url=URL.createObjectURL(new Blob([cmd],{type:'application/octet-stream'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},
   onDownloaded:()=>{stopSetupPolling();const deadline=Date.now()+30*60*1000;let checking=false;
-    setupPolling=setInterval(async()=>{if(!$('bridge-dialog').open||Date.now()>deadline){stopSetupPolling();return;}if(checking)return;checking=true;
-      try{displayEnvironment(await connectBridge());$('bridge-setup-detail').textContent='실제 PC 연결이 확인되었습니다. 로그인 상태를 확인한 뒤 영상 분석을 직접 시작하세요.';stopSetupPolling();}catch{/* Waiting is not installation progress. Retry stays visible. */}finally{checking=false;}
+    setupPolling=setInterval(async()=>{if(Date.now()>deadline){stopSetupPolling();return;}if(checking)return;checking=true;
+      try{displayEnvironment(await connectBridge());$('bridge-setup-detail').textContent='실제 PC 연결이 확인되었습니다. 로그인 상태를 확인한 뒤 영상 분석을 직접 시작하세요.';stopSetupPolling();if(pendingNative)$('bridge-check').click();else closeBridgePanel();}catch{/* Waiting is not installation progress. Retry stays visible. */}finally{checking=false;}
     },4000);
   }
 });
 $('bridge-dialog').addEventListener('close',stopSetupPolling);
-$("bridge-close").onclick=()=>{pendingNative=null;$("bridge-dialog").close();};
+$("bridge-close").onclick=()=>{pendingNative=null;closeBridgePanel();};
 $("bridge-dialog").addEventListener('cancel',()=>{pendingNative=null;});
 let syncingHistory=false;
 async function syncNativeHistory(){
@@ -823,7 +830,7 @@ $("bridge-check").onclick=async()=>{
   $("bridge-check").disabled=true;
   $("bridge-detail").textContent="PC 설치와 로그인 상태를 확인하는 중";
   try{displayEnvironment(await connectBridge());
-    if(pendingNative)$("bridge-dialog").close();
+    if(pendingNative)closeBridgePanel();
     if(pendingNative){const job=pendingNative;pendingNative=null;await runNative(...job);}
   }
   catch(error){displayBridgeError(error);}
@@ -831,7 +838,7 @@ $("bridge-check").onclick=async()=>{
 };
 void bridgeStatus().then(displayEnvironment).catch(displayBridgeError);
 monitorBridgeHealth({probe:async()=>{await bridgeHealth();return {activity:(await nativeActivity()).jobs};},onState:state=>{
-  if(state.connected){$('bridge-state').textContent='연결됨';$('bridge-connect').classList.add('connected');
+  if(state.connected){if(!pendingNative)closeBridgePanel();$('bridge-state').textContent='연결됨';$('bridge-connect').classList.add('connected');
     const jobs=state.activity??[];$('active-job-notice').hidden=!jobs.length;
     const names={action:'로컬 재제작',plan:'리메이크 계획',localization:'한국어 표시',analysis:'영상 분석',resume:'분석 재개',review:'AI 검토'};
     $('active-job-notice').textContent=jobs.map(job=>`${names[job.kind]??'영상 분석'} 진행 중 · ${job.sourceName??''} · ${job.phase??''}`).join(' / ');
@@ -863,7 +870,7 @@ async function runNative(file,videoId,projectId,{provider,ocrLang,stems,mode,sel
       pendingNative=[file,videoId,projectId,{provider,ocrLang,stems,mode,selectedJobId}];
       $('bridge-provider').value=provider;
       $("bridge-detail").textContent="로컬 브릿지를 실행하면 선택한 영상의 작업을 시작할 수 있습니다.";
-      $("bridge-dialog").showModal();
+      openBridgePanel();
       return;
     }
     $("status").textContent="영상 전체의 식별값을 확인하는 중";

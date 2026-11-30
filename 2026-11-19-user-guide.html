@@ -10,8 +10,8 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="사용안내 · 컷노트(Cutnote)">
 <meta property="og:description" content="컷노트(Cutnote)는 사용자 PC에서 영상의 컷·제작 방식·자막을 분석하고 리메이크 계획을 정리하는 영상 작업공간입니다.">
-<meta property="og:url" content="/2026-11-19-user-guide.html">
-<meta property="og:image" content="/og-image.png">
+<meta property="og:url" content="https://cutnote-ten.vercel.app/2026-11-19-user-guide.html">
+<meta property="og:image" content="https://cutnote-ten.vercel.app/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,22 +19,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="사용안내 · 컷노트(Cutnote)">
 <meta name="twitter:description" content="컷노트(Cutnote)는 사용자 PC에서 영상의 컷·제작 방식·자막을 분석하고 리메이크 계획을 정리하는 영상 작업공간입니다.">
-<meta name="twitter:image" content="/og-image.png">
+<meta name="twitter:image" content="https://cutnote-ten.vercel.app/og-image.png">
 <meta name="twitter:image:alt" content="컷노트(Cutnote)의 영상 미리보기, 컷 타임라인, 제작 방식 분석과 리메이크 계획을 보여주는 작업공간">
-<link rel="canonical" href="/2026-11-19-user-guide.html">
-<!-- 공개 도메인 확정 후 canonical, og:url, og:image 및 twitter:image를 실제 사이트의 절대주소로 적용하세요. -->
-<link rel="stylesheet" href="./2026-11-18-workspace.css?v=0.7.1">
+<link rel="canonical" href="https://cutnote-ten.vercel.app/2026-11-19-user-guide.html">
+
+<link rel="stylesheet" href="./2026-11-18-workspace.css?v=0.7.2">
 <style>body{display:block}main{margin:0 auto;max-width:900px;padding:48px 24px}section{margin:28px 0}h2{margin-bottom:16px}p,li{line-height:1.8}li{margin:10px 0}code{overflow-wrap:anywhere}a{color:inherit;text-underline-offset:4px}</style>
+<script defer src="./2026-11-30-analytics-v0.7.2.js"></script>
 </head>
 <body>
 <main>
-<header><div><p class="sub">Cutnote v0.7.1</p><h1>사용안내</h1></div><a href="./2026-11-18-workspace.html">작업공간으로</a></header>
+<header><div><p class="sub">Cutnote v0.7.2</p><h1>사용안내</h1></div><a href="./2026-11-18-workspace.html">작업공간으로</a></header>
 
 <section class="card">
 <h2>웹사이트에서 처음 PC 연결하기 · Windows</h2>
 <ol>
 <li>작업공간 왼쪽 <strong>연결안됨</strong>을 열고 사용할 Codex 또는 Claude 구독을 선택합니다.</li>
-<li><strong>PC 연결 도구 받기 · Windows</strong>를 누르고 받은 <code>2026-11-30-Cutnote-PC-Connect-v0.7.1.cmd</code>를 실행합니다. 현재 사이트 주소와 선택한 AI가 도구에 포함됩니다.</li>
+<li><strong>처음 PC 연결 설정 · Windows</strong>를 누르고 받은 <code>2026-11-30-Cutnote-PC-Connect-v0.7.2.cmd</code>를 실행합니다. 현재 사이트 주소와 선택한 AI가 도구에 포함됩니다.</li>
 <li>명령창에서 기존 Node.js 20 이상, Python 3.12 이상, FFmpeg·ffprobe 6 이상, 원본 엔진과 선택 CLI를 먼저 검사합니다. 사용 가능한 구성요소는 재사용하며, 없거나 지원 버전보다 낮은 항목만 공식 배포처에서 내려받아 사용자 앱 전용 폴더에 준비합니다. 설치 진행과 실패 이유는 이 명령창에서 확인하세요.</li>
 <li>구독 로그인은 직접 진행합니다. Codex는 <code>codex login</code>, Claude Code는 <code>claude auth login</code>입니다. 브릿지에서 현재 사이트 연결 승인을 요청하면 주소를 확인합니다. Chrome 등 브라우저가 <strong>로컬 네트워크 액세스</strong> 권한을 요청하면 현재 사이트가 맞는지 확인하고 허용해야 PC에 연결할 수 있습니다. <a href="https://developer.chrome.com/blog/local-network-access" target="_blank" rel="noopener">Chrome 공식 안내</a></li>
 <li>연결 창을 열어 두면 실제 로컬 프로토콜로 연결을 확인합니다. 창을 닫았거나 기다림이 끝나면 <strong>연결 재시도</strong>를 누릅니다. 연결 상태와 구독 로그인 상태는 별도로 표시됩니다.</li>
@@ -46,7 +47,7 @@
 <section class="card">
 <h2>기존 설치와 프로젝트를 계속 사용하기</h2>
 <p>연결 도구는 사용자 앱 폴더의 <code>Cutnote</code> 설치를 먼저 확인합니다. 해당 폴더가 없고 이전 <code>REA Video</code> 설치가 있으면 기존 설치를 그대로 재사용합니다. 새 설치는 <code>Cutnote</code> 폴더에 준비하며 기존 프로젝트나 분석 결과를 옮기지 않습니다.</p>
-<p>다시 연결할 때도 작업공간의 <strong>PC 연결 도구 받기 · Windows</strong>를 사용하세요. 이 웹사이트에서 받은 연결 도구에 현재 사이트 주소와 선택한 AI가 포함됩니다. 수동 구성요소가 필요한 경우 <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a>, <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>, <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">FFmpeg</a>의 공식 배포처를 참고하세요.</p>
+<p>설정 이후에는 Windows 로그인 시 PC 연결 도구가 백그라운드로 시작되고 웹페이지가 자동 연결합니다. 창을 매번 열 필요가 없습니다. 자동 실행 해제는 Windows 설정 → 앱 → 시작 프로그램에서 Cutnote를 끄세요. 도구가 없거나 복구가 필요할 때만 작업공간의 <strong>처음 PC 연결 설정 · Windows</strong>를 사용하세요. 이 웹사이트에서 받은 연결 도구에 현재 사이트 주소와 선택한 AI가 포함됩니다. 수동 구성요소가 필요한 경우 <a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a>, <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">Python</a>, <a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">FFmpeg</a>의 공식 배포처를 참고하세요.</p>
 </section>
 
 <section class="card">
@@ -69,6 +70,6 @@
 <p>정적 호스팅은 화면과 자산을 제공합니다. 구독 AI 분석 및 번역을 선택하면 로컬 CLI가 필요한 자료를 해당 제공사에 전달할 수 있습니다. 합성 자료와 모의 실행으로 로컬 기능을 점검했으며 실제 구독 분석과 다른 PC 설치, 원격 배포는 검증이 남아 있습니다.</p>
 </section>
 <section class="card"><h2>분석 엔진 출처와 라이선스</h2><p>컷노트(Cutnote)는 원본 <a href="https://github.com/JuneYaooo/rea-video/tree/538eb3a757db94826cb90c4297279e50c5dd0f83" target="_blank" rel="noopener">rea-video</a> 엔진을 사용합니다. 원본 엔진의 라이선스는 Apache-2.0이며 제품 이름 변경과 별개로 원본 출처와 라이선스를 유지합니다. <a href="./2026-11-29-third-party-sources-v0.5.0.md">제3자 소스 및 라이선스 안내</a>를 확인하세요.</p></section>
-</main>
+<section><h2>자동 연결과 방문 통계</h2><p>최초 설치 실행과 브라우저 로컬 네트워크 접근 허용은 사용자가 진행해야 합니다. 설치 뒤에는 Windows 로그인 시 숨김 상태로 연결 도구가 실행됩니다. 분석이나 AI 호출은 자동으로 시작하지 않습니다.</p><p>운영 사이트에서는 Vercel Web Analytics로 페이지 방문 통계를 수집합니다. 프로젝트명·영상·분석 결과는 통계에 넣지 않으며 URL의 검색어와 해시도 제외합니다. 로컬 개발 화면에서는 통계를 전송하지 않습니다.</p></section></main>
 </body>
 </html>

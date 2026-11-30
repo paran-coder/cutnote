@@ -263,7 +263,10 @@ dialog .exports { justify-content: flex-end; }
   .local-remake-file-row > button { justify-self:start; }
 }
 /* Cutnote v0.7.1 first PC connection */
-#bridge-dialog{max-width:640px;max-height:90vh;overflow:auto}
+#bridge-dialog{max-width:none;max-height:none;margin:0 0 24px;padding:24px;overflow:visible}
+#bridge-dialog h2{margin:0 0 12px;font-size:22px}
+#bridge-dialog p{margin:12px 0;line-height:1.7}
+#bridge-dialog .exports{margin-top:20px;gap:10px;flex-wrap:wrap}
 #bridge-dialog label{display:block;margin:16px 0}
 #bridge-dialog .pc-setup-primary{display:block;width:100%;padding:14px 18px;background:#2457d6;color:#fff;font-weight:700;border:2px solid #2457d6}
 #bridge-dialog .pc-setup-primary:focus-visible{outline:3px solid #d99a00;outline-offset:3px}
