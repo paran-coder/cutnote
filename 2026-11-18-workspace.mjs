@@ -1,6 +1,7 @@
+import {analysisProgress} from './2026-12-01-analysis-progress-v0.7.6.mjs';
 import {createGuideNavigation} from './2026-12-01-guide-navigation-v0.7.5.mjs';
 import {styleReportHtml} from './2026-11-30-design-system-v0.7.3.mjs';
-import {wirePcSetup} from './2026-11-30-cutnote-pc-setup-v0.7.3.mjs';
+import {wirePcSetup} from './2026-12-01-cutnote-pc-setup-v0.7.6.mjs';
 import {activeAnalysisJob,followActiveAnalysis} from './2026-11-30-analysis-recovery-v0.6.3.mjs';
 import {monitorBridgeHealth} from './2026-11-30-bridge-health-v0.6.3.mjs';
 import {hasUserReview,effectiveProductionMix,reviewLabels,captureReview,completenessText} from './2026-11-30-user-review-v0.6.3.mjs';
@@ -916,8 +917,7 @@ async function runNative(file,videoId,projectId,{provider,ocrLang,stems,mode,sel
         });
         partialSaved=true;lastRevision=status.resultRevision;showSaved(updated,videoId,partialId);
       }
-      const auditLabel={survey:"원본 영상 조사",decompose:"원본 컷·영상 측정",review:"원본 검토 자료 준비","apply-review":"원본 검토 반영",summary:"원본 요약 확인"}[status.command?.command];
-      const step=status.command?.event==="start"&&status.state==="running"&&auditLabel?auditLabel:status.phase;
+      const step=analysisProgress(status);
       $("status").textContent=step+(status.model?` · ${status.model}`:"")+` · 경과 ${Math.floor(seconds/60)}분 ${seconds%60}초`;
     };
     let result;
