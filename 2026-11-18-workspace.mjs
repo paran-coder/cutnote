@@ -1,7 +1,7 @@
 import {analysisProgress} from './2026-12-01-analysis-progress-v0.7.6.mjs';
 import {createGuideNavigation} from './2026-12-01-guide-navigation-v0.7.5.mjs';
 import {styleReportHtml} from './2026-11-30-design-system-v0.7.3.mjs';
-import {wirePcSetup} from './2026-12-01-cutnote-pc-setup-v0.7.6.mjs';
+import {wirePcSetup,connectorCurrent,setupVersion} from './2026-12-23-cutnote-pc-setup-v0.7.7.mjs';
 import {activeAnalysisJob,followActiveAnalysis} from './2026-11-30-analysis-recovery-v0.6.3.mjs';
 import {monitorBridgeHealth} from './2026-11-30-bridge-health-v0.6.3.mjs';
 import {hasUserReview,effectiveProductionMix,reviewLabels,captureReview,completenessText} from './2026-11-30-user-review-v0.6.3.mjs';
@@ -16,10 +16,10 @@ import {analyze} from "./2026-11-18-analysis.mjs";
 import {backup, normalize, restore} from "./2026-11-18-project-backup.mjs";
 import {frames} from "./2026-11-18-review-frames.mjs";
 import {estimateProduction} from "./2026-11-19-production.mjs";
-import {guide, packageVideo, markdownText} from "./2026-11-19-video-package.mjs?v=0.6.3";
+import {guide, packageVideo, markdownText} from "./2026-11-19-video-package.mjs?v=0.7.7";
 import {audioText, measureAudio} from "./2026-11-19-audio-levels.mjs";
 import {measureTemporalCuts, temporalLines} from "./2026-11-19-temporal-evidence.mjs";
-import {subtitleEditor} from "./2026-11-19-subtitle-editor.mjs";
+import {subtitleEditor} from "./2026-11-19-subtitle-editor.mjs?v=0.7.7";
 import {toSrt} from "./2026-11-19-subtitle-candidates.mjs";
 import {runSubtitles,splitSubtitles,toAss,subtitleStyle} from "./2026-11-19-subtitle-timeline.mjs?v=0.3.5";
 import {connectBridge,bridgeStatus,bridgeHealth,nativeFollowJob,nativeActivity,cancelNativeJob,nativeAnalysis,nativeResume,nativeRun,openNativeReport,nativePackage,nativeHistory,nativeResult,videoFingerprint,isFullVideoFingerprint,nativeReportUrl,nativeFile,nativeHtml,nativeLocalization} from "./2026-11-19-native-bridge.mjs?v=0.6.3";
@@ -759,7 +759,7 @@ function closeBridgePanel(){ $('bridge-dialog').hidden=true;stopSetupPolling(); 
 Object.defineProperty($('bridge-dialog'),'open',{get:()=>!$('bridge-dialog').hidden});
 $("bridge-connect").onclick=async()=>{
   $('bridge-provider').value=$('native-provider').value;
-  try{displayEnvironment(await connectBridge());closeBridgePanel();}
+  try{if(displayEnvironment(await connectBridge()))openBridgePanel();else closeBridgePanel();}
   catch(error){displayBridgeError(error);openBridgePanel();}
 };
 $('bridge-provider').onchange=()=>{$('native-provider').value=$('bridge-provider').value;};
@@ -770,7 +770,9 @@ wirePcSetup({button:$('bridge-download'),status:$('bridge-setup-detail'),origin:
   save:(cmd,name)=>{const url=URL.createObjectURL(new Blob([cmd],{type:'application/octet-stream'}));const anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);},
   onDownloaded:()=>{stopSetupPolling();const deadline=Date.now()+30*60*1000;let checking=false;
     setupPolling=setInterval(async()=>{if(Date.now()>deadline){stopSetupPolling();return;}if(checking)return;checking=true;
-      try{displayEnvironment(await connectBridge());$('bridge-setup-detail').textContent='실제 PC 연결이 확인되었습니다. 로그인 상태를 확인한 뒤 영상 분석을 직접 시작하세요.';stopSetupPolling();if(pendingNative)$('bridge-check').click();else closeBridgePanel();}catch{/* Waiting is not installation progress. Retry stays visible. */}finally{checking=false;}
+      try{
+        if(displayEnvironment(await connectBridge())){$('bridge-setup-detail').textContent='이전 버전 PC 도구가 아직 연결되어 있습니다. 받은 CMD를 실행하면 새 버전으로 바뀌며, 진행 중인 작업이 있으면 끝난 뒤 다시 실행하세요.';return;}
+        $('bridge-setup-detail').textContent='실제 PC 연결이 확인되었습니다. 로그인 상태를 확인한 뒤 영상 분석을 직접 시작하세요.';stopSetupPolling();if(pendingNative)$('bridge-check').click();else closeBridgePanel();}catch{/* Waiting is not installation progress. Retry stays visible. */}finally{checking=false;}
     },4000);
   }
 });
@@ -819,7 +821,11 @@ async function syncNativeHistory(){
   finally{syncingHistory=false;$("bridge-sync").disabled=false;}
 }
 $("bridge-sync").onclick=syncNativeHistory;
+let connectorOutdated=false;
+const connectedText=()=>connectorOutdated?'연결됨 · 업데이트 있음':'연결됨';
+// Returns true when the connected PC tool is older than this page.
 function displayEnvironment(status){
+  connectorOutdated=!connectorCurrent(status.connectorVersion);
   const python=status.python ? `Python ${status.python.version}` : "Python 3.12 이상 설치 필요";
   const ffmpeg=status.ffmpeg?"FFmpeg 확인":"FFmpeg 설치 필요";
   const engine=status.reaVideo?"rea-video 확인":"rea-video 설치 필요";
@@ -828,8 +834,10 @@ function displayEnvironment(status){
     status.codexInstalled?"Codex 로그인 확인 필요":"Codex 설치 필요";
   const asr=status.asr?.packageAvailable?(status.asr.modelsCached?'ASR 의존성·모델 확인':'ASR 모델 다운로드 필요'):'ASR 선택 구성요소 확인 필요';
   const chosen=$('native-provider').value==='claude'?claude:codex;
-  const text=[python,ffmpeg,engine,asr,chosen].join(' · ');
-  $("bridge-state").textContent="연결됨";$("bridge-connect").classList.add("connected");$("bridge-detail").textContent=text;
+  const update=connectorOutdated?[`PC 도구 업데이트 필요 (${status.connectorVersion??'이전 버전'} → ${setupVersion})`]:[];
+  const text=[...update,python,ffmpeg,engine,asr,chosen].join(' · ');
+  $("bridge-state").textContent=connectedText();$("bridge-connect").classList.add("connected");$("bridge-detail").textContent=text;
+  return connectorOutdated;
 }
 function displayBridgeError(error){
   const mismatch=error?.code==="BRIDGE_VERSION_MISMATCH";
@@ -849,7 +857,7 @@ $("bridge-check").onclick=async()=>{
 };
 void bridgeStatus().then(displayEnvironment).catch(displayBridgeError);
 monitorBridgeHealth({probe:async()=>{await bridgeHealth();return {activity:(await nativeActivity()).jobs};},onState:state=>{
-  if(state.connected){if(!pendingNative)closeBridgePanel();$('bridge-state').textContent='연결됨';$('bridge-connect').classList.add('connected');
+  if(state.connected){if(!pendingNative&&!setupPolling&&!connectorOutdated)closeBridgePanel();$('bridge-state').textContent=connectedText();$('bridge-connect').classList.add('connected');
     const jobs=state.activity??[];$('active-job-notice').hidden=!jobs.length;
     const names={action:'로컬 재제작',plan:'리메이크 계획',localization:'한국어 표시',analysis:'영상 분석',resume:'분석 재개',review:'AI 검토'};
     $('active-job-notice').textContent=jobs.map(job=>`${names[job.kind]??'영상 분석'} 진행 중 · ${job.sourceName??''} · ${job.phase??''}`).join(' / ');
@@ -1199,7 +1207,9 @@ openProject(null);
 storage("readonly",store => store.getAll()).then(items => {
   projects = [...projects,...items.filter(item => !projects.some(project => project.id===item.id)).map(normalize)].sort((a,b)=>b.created-a.created);
   renderProjects();
-}).catch(() => {});
+}).catch(error => {
+  $("status").textContent = "저장된 프로젝트를 읽지 못했습니다. 프로젝트가 삭제된 것은 아닐 수 있으니 브라우저 데이터를 지우지 말고 페이지를 새로고침하세요 · " + (error?.message ?? "브라우저 저장소 오류");
+});
 
 // A direct #guide visit and browser Back/Forward use the same in-page view.
 guideNavigation.restore();

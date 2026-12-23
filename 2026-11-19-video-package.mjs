@@ -1,6 +1,7 @@
 import {audioText} from "./2026-11-19-audio-levels.mjs";
 import {temporalLines} from "./2026-11-19-temporal-evidence.mjs";
 import {toSrt} from "./2026-11-19-subtitle-candidates.mjs";
+import {classes} from "./2026-11-30-user-review-v0.6.3.mjs";
 import {runSubtitles,toAss} from "./2026-11-19-subtitle-timeline.mjs";
 
 export function guide(shot) {
@@ -68,8 +69,7 @@ export function packageVideo(run,{reviewSnapshot}={}) {
   run.shots.forEach((shot,index)=>{
     const id=number(index),time=`${shot.start.toFixed(3)}-${shot.end.toFixed(3)}`;
     const path=`video/shots/${id}.md`;
-    const labels={"실사":"live_action","AI 영상":"ai_video","3D":"cg_3d","코드 / 모션 그래픽":"code_render"};
-    const made=labels[shot.review?.kind || shot.automatic?.kind] || "";
+    const made=classes[shot.review?.kind || shot.automatic?.kind] || "";
     const summary=made ? ` | made~ ${single(made)}` : " | flag needs review";
     timeline.push(`#${id} ${time}${summary} | remake ${single(guide(shot))}`);
     const body=`# 컷 ${id}\n\n- 구간 ${time}초\n- 측정 ${single(shot.evidence)}\n- 자동 추정 ${single(shot.automatic?.kind || "판정 보류")}\n- 사용자 판정 ${single(shot.review?.kind || "없음")}\n- 카메라 ${single(shot.review?.camera || "없음")}\n- 검토 메모 ${single(shot.review?.note || "없음")}\n- 리메이크 ${single(guide(shot))}\n\n${(shot.automatic?.evidence??[]).map(x=>"- "+single(x)).join("\n")}\n`;

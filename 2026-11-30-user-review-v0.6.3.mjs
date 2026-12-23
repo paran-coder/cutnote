@@ -1,5 +1,5 @@
 // User-review view only. Never overwrites the native engine result or runs AI.
-const classes={'실사':'live_action','AI 영상':'ai_video','3D':'cg_3d','코드 / 모션 그래픽':'code_render','혼합':'mixed','기타':'other','아바타':'avatar','화면 녹화':'screen_capture','정지 이미지 모션':'still_motion','정지 화면':'static_hold','2D 애니메이션':'anim_2d','스톱모션':'stop_motion','영화 / 방송':'film_footage'};
+export const classes={'실사':'live_action','AI 영상':'ai_video','3D':'cg_3d','코드 / 모션 그래픽':'code_render','혼합':'mixed','기타':'other','아바타':'avatar','화면 녹화':'screen_capture','정지 이미지 모션':'still_motion','정지 화면':'static_hold','2D 애니메이션':'anim_2d','스톱모션':'stop_motion','영화 / 방송':'film_footage'};
 export const reviewLabels={live_action:'실사',ai_video:'AI 영상',cg_3d:'3D',code_render:'코드·템플릿',mixed:'혼합',other:'기타',avatar:'아바타',screen_capture:'화면 녹화',still_motion:'정지 이미지 모션',static_hold:'정지 화면',anim_2d:'2D 애니메이션',stop_motion:'스톱모션',film_footage:'영화·방송',unknown:'미판정'};
 export function hasUserReview(run){return !!run.native?.subtitleEdited||(run.shots??[]).some(s=>!!(s.review?.kind||s.review?.camera||s.review?.note));}
 export function effectiveProductionMix(run){

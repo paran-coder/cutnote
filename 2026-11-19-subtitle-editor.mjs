@@ -4,10 +4,13 @@ export function subtitleEditor(root,save){
   const $=id=>root.querySelector("#"+id);
   const rows=$("subtitle-rows"),status=$("subtitle-status");
   let target,controller,saving=false,previewURL;
+  // Fields the form does not show (source, sourceCueId) must survive a save.
+  const originals=new WeakMap();
   const limit=(n)=>String(Math.round(n*1000)/1000);
 
   function row(cue){
     const fieldset=document.createElement("fieldset");
+    originals.set(fieldset,cue);
     function field(title,value,fieldType){
       const label=document.createElement("label");label.textContent=title;
       const input=document.createElement(fieldType);
@@ -86,12 +89,12 @@ export function subtitleEditor(root,save){
     if(saving||controller)return;
     const cues=Array.from(rows.querySelectorAll("fieldset"),group=>{
       const [start,end]=group.querySelectorAll("input");
-      return {start:start.valueAsNumber,end:end.valueAsNumber,text:group.querySelector("textarea").value.trim()};
-    }).sort((a,b)=>a.start-b.start);
-    if(cues.some((cue,index)=>!cue.text||!Number.isFinite(cue.start)||!Number.isFinite(cue.end)
-      || cue.start<target.shot.start-.001 || cue.end>target.shot.end+.001 || cue.end<=cue.start
-      || (index && cue.start<cues[index-1].end))){
-      status.textContent="컷 안에서 자막의 시작·끝을 지정하고, 시간이 겹치는 줄을 정리하세요.";
+      return {...originals.get(group),start:start.valueAsNumber,end:end.valueAsNumber,text:group.querySelector("textarea").value.trim()};
+    }).sort((a,b)=>a.start-b.start||a.end-b.end);
+    // Overlap is valid: speech and on-screen text are often shown at the same time.
+    if(cues.some(cue=>!cue.text||!Number.isFinite(cue.start)||!Number.isFinite(cue.end)
+      || cue.start<target.shot.start-.001 || cue.end>target.shot.end+.001 || cue.end<=cue.start)){
+      status.textContent="자막 문구를 입력하고, 시작·끝 시간을 표시된 구간 안에서 시작이 끝보다 앞서도록 지정하세요.";
       return;
     }
     const bounded=cues.map(cue=>({...cue,start:Math.max(target.shot.start,cue.start),end:Math.min(target.shot.end,cue.end)}));
