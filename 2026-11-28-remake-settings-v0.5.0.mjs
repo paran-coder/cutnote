@@ -188,7 +188,7 @@ function references(plan,unit){
   return details('참조 자료',list);
 }
 
-function planContent(plan,save){
+function planContent(plan,editPrompt){
   const {validation}=plan;
   const content=element('div','', 'remake-plan-content');
   const overview=element('div','', 'remake-plan-card');
@@ -219,31 +219,21 @@ function planContent(plan,save){
   findings.append(element('h3','계획 확인사항'),plan.checks.length?checks:element('p','원본 검사에서 오류와 경고가 발견되지 않았습니다.'));
   content.append(findings);
   if(!plan.units.length)return content;
-  const form=element('form'),inputs=new Map();
   const units=element('div','', 'remake-plan-units');
   for(const unit of plan.units){
     const card=element('section','', 'remake-plan-card');
-    const prompt=textarea(16000,unit.finalPrompt);
-    inputs.set(unit.id,prompt);
     card.append(element('h4',`${unit.id} · ${strategy[unit.strategy]??'생성 단위'}`),
       element('p',`컷 ${unit.shots.join(', ')} · ${unit.start}–${unit.end}초 · 예정 생성 ${unit.calls}회`),
       references(plan,unit),details('원본 초안 프롬프트',element('pre',unit.draft)),
-      label('최종 프롬프트',prompt));
+      element('h5','최종 프롬프트'),unit.finalPrompt?element('pre',unit.finalPrompt):element('p','아직 반영된 프롬프트가 없습니다.'),
+      ...(editPrompt?[button('작업실에서 편집',()=>editPrompt(unit.id))]:[]));
     units.append(card);
   }
-  const submit=element('button','최종 프롬프트 저장 및 재검사','primary');
-  submit.type='submit';
-  form.append(element('h3','생성 단위'),units,submit);
-  form.onsubmit=event=>{
-    event.preventDefault();
-    const finalPrompts=Object.fromEntries([...inputs].filter(([,field])=>field.value.trim()).map(([id,field])=>[id,field.value]));
-    void save(plan.id,{model:plan.model.id,baseRevision:plan.revision,finalPrompts});
-  };
-  content.append(form);
+  content.append(element('h3','생성 단위'),units);
   return content;
 }
 
-export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
+export function remakeSettings(sourceId,{isCurrent,onPlanSelected,onEditPrompt,onProgress=()=>{},preferredPlan=()=>undefined}){
   const panel=element('div','', 'remake-settings');
   const status=element('p');status.setAttribute('role','status');
   const selector=element('select');
@@ -276,7 +266,7 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
   async function show(id){
     const view=++selection;
     output.replaceChildren();
-    onPlanSelected(false);
+    onPlanSelected(null);
     if(!id){status.textContent='';return;}
     const entry=rows.find(row=>row.id===id);
     if(entry?.state!=='done'){
@@ -295,8 +285,8 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
       status.textContent='계획을 불러오는 중입니다.';
       const plan=await nativePlanResult(id);
       if(!valid()||view!==selection)return;
-      output.replaceChildren(planContent(plan,submit));
-      onPlanSelected(true);
+      output.replaceChildren(planContent(plan,onEditPrompt));
+      onPlanSelected(plan);
       status.textContent='';
     }catch(error){if(valid()&&view===selection)status.textContent='계획을 불러오지 못했습니다. '+error.message;}
   }
@@ -326,6 +316,7 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
         if(!valid())return;
         working.disabled=session.controller.signal.aborted;
         status.textContent=session.phase;
+        onProgress(session.phase);
       },
       async settle({plan,error}){
         if(!valid())return;
@@ -335,7 +326,10 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
             await refresh(plan.id);
           }else{
             await refresh(selector.value,{render:false});
-            if(valid())status.textContent=session.controller.signal.aborted?session.phase:'계획 작업 실패 · '+error.message;
+            if(valid()){
+              status.textContent=session.controller.signal.aborted?session.phase:'계획 작업 실패 · '+error.message;
+              onProgress(status.textContent,true);
+            }
           }
         }finally{
           if(valid()){
@@ -349,7 +343,7 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
   }
 
   async function submit(parentId,settingsValue){
-    if(!valid()||settings.disabled||sessions.has(sourceId))return;
+    if(!valid()||settings.disabled||sessions.has(sourceId))return {error:Error('다른 계획 작업이 진행 중입니다. 끝난 뒤 다시 시도하세요.')};
     const controller=new AbortController();
     const session={controller,parentId,phase:'리메이크 계획 준비 중입니다.'};
     sessions.set(sourceId,session);
@@ -365,6 +359,7 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
     }catch(error){outcome={error};}
     sessions.delete(sourceId);
     await session.view.settle(outcome);
+    return outcome;
   }
 
   selector.onchange=()=>void show(selector.value);
@@ -372,7 +367,9 @@ export function remakeSettings(sourceId,{isCurrent,onPlanSelected}){
     if(!valid())return;
     const session=sessions.get(sourceId);
     if(session)attach(session);
-    else void refresh();
+    else void refresh(preferredPlan());
   });
+  // The prompt studio saves its prompts through the same plan job and progress display.
+  panel.savePrompts=submit;
   return panel;
 }

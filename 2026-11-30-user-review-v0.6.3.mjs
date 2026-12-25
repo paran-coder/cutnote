@@ -9,7 +9,7 @@ export function effectiveProductionMix(run){
  return [...durations].map(([label,seconds])=>({label,seconds,ratio:total?seconds/total:0})).sort((a,b)=>b.seconds-a.seconds);
 }
 export function reviewedView(run){
- const {file,reviewRevision:oldRevision,...data}=run;
+ const {file,reviewRevision:oldRevision,promptStudio,...data}=run;
  const copy=structuredClone(data);
  copy.sourceDuration=run.sourceDuration??run.native?.source?.duration??run.end??run.duration;
  if(!hasUserReview(run))return copy;

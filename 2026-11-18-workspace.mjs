@@ -1,7 +1,7 @@
 import {analysisProgress} from './2026-12-01-analysis-progress-v0.7.6.mjs';
 import {createGuideNavigation} from './2026-12-01-guide-navigation-v0.7.5.mjs';
 import {styleReportHtml} from './2026-11-30-design-system-v0.7.3.mjs';
-import {wirePcSetup,connectorCurrent,setupVersion} from './2026-12-23-cutnote-pc-setup-v0.7.8.mjs';
+import {wirePcSetup,connectorCurrent,setupVersion} from './2026-12-25-cutnote-pc-setup-v0.8.0.mjs';
 import {activeAnalysisJob,followActiveAnalysis} from './2026-11-30-analysis-recovery-v0.6.3.mjs';
 import {monitorBridgeHealth} from './2026-11-30-bridge-health-v0.6.3.mjs';
 import {hasUserReview,effectiveProductionMix,reviewLabels,captureReview,completenessText} from './2026-11-30-user-review-v0.6.3.mjs';
@@ -22,8 +22,10 @@ import {measureTemporalCuts, temporalLines} from "./2026-11-19-temporal-evidence
 import {subtitleEditor} from "./2026-11-19-subtitle-editor.mjs?v=0.7.7";
 import {toSrt} from "./2026-11-19-subtitle-candidates.mjs";
 import {runSubtitles,splitSubtitles,toAss,subtitleStyle} from "./2026-11-19-subtitle-timeline.mjs?v=0.3.5";
-import {connectBridge,bridgeStatus,bridgeHealth,nativeFollowJob,nativeActivity,cancelNativeJob,nativeAnalysis,nativeResume,nativeRun,openNativeReport,nativePackage,nativeHistory,nativeResult,videoFingerprint,isFullVideoFingerprint,nativeReportUrl,nativeFile,nativeHtml,nativeLocalization} from "./2026-11-19-native-bridge.mjs?v=0.6.3";
+import {connectBridge,bridgeStatus,bridgeHealth,nativeFollowJob,nativeActivity,cancelNativeJob,nativeAnalysis,nativeResume,nativeRun,openNativeReport,nativePackage,nativeHistory,nativeResult,videoFingerprint,isFullVideoFingerprint,nativeReportUrl,nativeFile,nativeHtml,nativeLocalization,nativePromptPreview,nativePrompts,nativePromptCheck,nativePromptResult,nativeJobStatus} from "./2026-11-19-native-bridge.mjs?v=0.6.3";
 import {remakeSettings} from "./2026-11-28-remake-settings-v0.5.0.mjs";
+import {promptStudio} from "./2026-12-25-prompt-studio-v0.8.0.mjs";
+import {emptyStudio,studioBytes} from "./2026-12-25-prompt-versions-v0.8.0.mjs";
 
 const $ = (id) => document.getElementById(id);
 installPlaybackGuards();
@@ -171,7 +173,41 @@ function simpleGuideView(run,options={}){
     document.querySelector('[data-tab="cuts"]')?.click();selectShot(index);
   },...options});
 }
+// One studio per analysis record. It survives redraws of the same record, so text being typed is not lost.
+let studio=null,connectorState={current:true};
+async function saveStudio(target,change){
+  let value;
+  const saved=await updateProject(target.projectId,project=>{
+    const row=project.videos.find(video=>video.id===target.videoId)?.runs.find(item=>item.id===target.runId);
+    if(!row)throw Error('이 분석 기록이 더 이상 없습니다.');
+    row.promptStudio??=emptyStudio();
+    value=change(row.promptStudio);
+  });
+  const row=saved.videos.find(video=>video.id===target.videoId).runs.find(item=>item.id===target.runId);
+  projects=projects.map(item=>item.id===saved.id?saved:item);
+  if(activeProject?.id===saved.id){activeProject=saved;activeVideo=saved.videos.find(video=>video.id===activeVideo?.id)??activeVideo;}
+  if(current.id===target.runId)current.promptStudio=row.promptStudio;
+  return {value,studio:structuredClone(row.promptStudio),bytes:studioBytes(saved)};
+}
+function studioFor(run,options={}){
+  const detached=!run.native?.jobId||!!run.native.detached;
+  const key=[activeProject.id,run.id,run.native?.jobId,detached,run.shots.length].join('|');
+  if(studio?.key===key){studio.options=options;return studio.view;}
+  closeStudio();
+  const target={projectId:activeProject.id,videoId:activeVideo.id,runId:run.id};
+  const mine=studio={key,options};
+  mine.view=promptStudio(run,{detached,provider:run.native?.provider,connector:()=>connectorState,
+    saveStudio:(_,change)=>saveStudio(target,change),
+    onSettings:()=>mine.options.onSettings?.(),applyPrompts:(...values)=>mine.options.applyPrompts(...values),
+    onScene:index=>{document.querySelector('[data-tab="cuts"]')?.click();selectShot(index);},
+    bridge:{preview:nativePromptPreview,generate:nativePrompts,check:nativePromptCheck,result:nativePromptResult,status:nativeJobStatus,cancel:cancelNativeJob,
+      describe:shot=>koText(shot.nativeDetail?.review?.description,run.native)||shotTitle(shot)}});
+  return mine.view;
+}
+function closeStudio(){studio?.view.dispose();studio=null;}
 function renderRemake(run){
+  const keepStudio=activeProject&&activeVideo&&(run.native?.jobId||run.promptStudio);
+  if(studio&&(!keepStudio||!studio.key.startsWith(activeProject.id+'|'+run.id+'|'+run.native?.jobId+'|')))closeStudio();
   if(run.native?.jobId&&!run.native.detached){
     const frame=element('iframe','');frame.id='remake-report-frame';frame.setAttribute('data-rea-report','');frame.title='원본 rea-video 리메이크 계획';frame.setAttribute('sandbox','allow-scripts allow-downloads');frame.referrerPolicy='no-referrer';
     const state=element('p','원본 보고서의 리메이크 계획입니다. 생성 모델과 교체할 소재를 정하지 않은 계획은 원본에서 초안으로 표시됩니다.');
@@ -198,15 +234,21 @@ function renderRemake(run){
     original.append(element('summary','원본 리메이크 보고서'),element('p','아래 원본 가이드의 제작 방식과 음성·음악 출처는 추정입니다. 효과음 개수도 실제 청취 전에는 후보 수로 해석하세요.'),state,translate,frame);
     const settings=remakeSettings(run.native.jobId,{
       isCurrent:()=>current.id===run.id&&current.native?.jobId===run.native.jobId,
-      onPlanSelected:()=>{},
+      preferredPlan:()=>workshop?.planId(),
+      onPlanSelected:plan=>{if(plan)void workshop?.openPlan(plan);},
+      onEditPrompt:id=>workshop?.open(id),
+      onProgress:(text,failed)=>workshop?.planProgress(text,failed),
     });
+    const openSettings=()=>{technical.open=true;settings.querySelector('button')?.click();};
+    const workshop=activeProject&&activeVideo?studioFor(run,{onSettings:openSettings,applyPrompts:(...values)=>settings.savePrompts(...values)}):null;
     const tools=localRemakeActions(run.native.jobId,{shots:run.shots.length,isCurrent:()=>current.id===run.id,onBusy:setBusy});
     const technical=element('details','', 'remake-technical');technical.append(element('summary','기술 상세'),element('p','제작 모델 설정, 로컬 제작 도구와 원본 보고서입니다. 필요한 작업만 펼쳐보세요.'),settings,tools,original);
     const view=()=>simpleGuideView(run,{
-      onSettings:()=>{technical.open=true;settings.querySelector('button')?.click();},
+      onSettings:openSettings,
+      onStudio:workshop?()=>workshop.open():undefined,
       onTools:()=>{technical.open=true;tools.open=true;tools.scrollIntoView({block:'start'});},
     });
-    $('remake').replaceChildren(element('h2','리메이크 가이드'),view(),technical);
+    $('remake').replaceChildren(element('h2','리메이크 가이드'),view(),...(workshop?[workshop]:[]),technical);
     $('remake')._refreshGuide=()=>{if(current.id===run.id)$('remake-simple-guide')?.replaceWith(view());};
     technical.addEventListener('toggle',()=>{if(!technical.open)pausePageMedia();});
     let opened=false;
@@ -219,8 +261,9 @@ function renderRemake(run){
     return;
   }
   const technical=element('details','', 'remake-technical');technical.append(element('summary','기술 상세'));
+  const workshop=keepStudio?studioFor(run):null;
   for(const [index,shot] of run.shots.entries())technical.append(element('h3',`장면 ${index+1}`),element('p',guide(shot)));
-  $('remake').replaceChildren(element('h2','리메이크 가이드'),simpleGuideView(run),technical);
+  $('remake').replaceChildren(element('h2','리메이크 가이드'),simpleGuideView(run,workshop?{onStudio:()=>workshop.open()}:{}),...(workshop?[workshop]:[]),technical);
   $('remake')._refreshGuide=null;
 }
 
@@ -826,6 +869,8 @@ const connectedText=()=>connectorOutdated?'연결됨 · 업데이트 있음':'�
 // Returns true when the connected PC tool is older than this page.
 function displayEnvironment(status){
   connectorOutdated=!connectorCurrent(status.connectorVersion);
+  connectorState={current:!connectorOutdated,providers:{codex:!!status.codex?.loggedIn,claude:!!status.claude.loggedIn}};
+  studio?.view.refresh();
   const python=status.python ? `Python ${status.python.version}` : "Python 3.12 이상 설치 필요";
   const ffmpeg=status.ffmpeg?"FFmpeg 확인":"FFmpeg 설치 필요";
   const engine=status.reaVideo?"rea-video 확인":"rea-video 설치 필요";
@@ -859,7 +904,7 @@ void bridgeStatus().then(displayEnvironment).catch(displayBridgeError);
 monitorBridgeHealth({probe:async()=>{await bridgeHealth();return {activity:(await nativeActivity()).jobs};},onState:state=>{
   if(state.connected){if(!pendingNative&&!setupPolling&&!connectorOutdated)closeBridgePanel();$('bridge-state').textContent=connectedText();$('bridge-connect').classList.add('connected');
     const jobs=state.activity??[];$('active-job-notice').hidden=!jobs.length;
-    const names={action:'로컬 재제작',plan:'리메이크 계획',localization:'한국어 표시',analysis:'영상 분석',resume:'분석 재개',review:'AI 검토'};
+    const names={action:'로컬 재제작',prompt:'프롬프트 작성',plan:'리메이크 계획',localization:'한국어 표시',analysis:'영상 분석',resume:'분석 재개',review:'AI 검토'};
     $('active-job-notice').textContent=jobs.map(job=>`${names[job.kind]??'영상 분석'} 진행 중 · ${job.sourceName??''} · ${job.phase??''}`).join(' / ');
   }else{displayBridgeError(state.error);if(!$('active-job-notice').hidden)$('active-job-notice').textContent='실행 상태를 확인할 수 없습니다. 로컬 연결을 확인하세요.';}
 }});

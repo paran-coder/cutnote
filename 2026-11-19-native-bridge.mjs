@@ -120,6 +120,12 @@ export function nativePlanFileUrl(id,file,{remake=false}={}){
   if(remake)query.set('section','remake');
   return endpoint+'/jobs/'+id+'/file?'+query;
 }
+const jsonPost=payload=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+// Text-only prompt jobs. Results stay readable after a cancelled or partly failed job.
+export function nativePromptPreview(planId,payload){return sessionRequest('/jobs/'+planId+'/prompts?preview=1',jsonPost(payload));}
+export function nativePrompts(planId,requestId,payload){return sessionRequest('/jobs/'+planId+'/prompts?confirmed=1&id='+requestId,jsonPost(payload));}
+export function nativePromptCheck(planId,payload){return sessionRequest('/jobs/'+planId+'/prompt-check',jsonPost(payload));}
+export function nativePromptResult(id){return sessionRequest('/jobs/'+id+'/result');}
 export async function nativePlan(parentId,settings,signal,progress){
   const id=crypto.randomUUID();
   const result=await runJob(id,signal,progress,()=>sessionRequest('/jobs/'+parentId+'/plan?id='+id,{

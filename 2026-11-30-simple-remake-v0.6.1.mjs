@@ -43,13 +43,14 @@ export function readableKorean(text,translate=value=>value){
  const korean=(value.match(/[가-힣]/g)??[]).length,latin=(value.match(/[a-z]/gi)??[]).length;
  return korean>0&&latin<=korean*2?value:'';
 }
-export function simpleRemakeGuide(run,{translate=value=>value,onScene=()=>{},onSettings,onTools}={}){
+export function simpleRemakeGuide(run,{translate=value=>value,onScene=()=>{},onSettings,onTools,onStudio}={}){
  const model=simpleGuideModel(run),root=make('section','','simple-remake-guide');root.id='remake-simple-guide';
  const intro=make('section','','guide-intro');intro.append(make('p','제작 방향','guide-kicker'),make('h3',model.title),make('p',model.reason),make('p',`분석한 ${model.total}개 장면을 바탕으로 정리한 제작 안내입니다. 실제 제작 도구를 확인한 결과는 아닙니다.`,'guide-caption'));
  const actions=make('div','','guide-actions');
  const scenes=make('section','','guide-scene-section');scenes.id='remake-scene-tasks';
  actions.append(button('장면별 할 일 보기',()=>scenes.scrollIntoView({block:'start'})));
  if(model.needsModel&&onSettings)actions.append(button('제작 모델과 바꿀 소재 정하기',onSettings));
+ if(onStudio)actions.append(button('프롬프트 작업실 열기',onStudio));
  if(!model.needsModel&&onTools)actions.append(button('초안·조립 도구 보기',onTools));
  intro.append(actions);root.append(intro);
  const middle=make('div','','guide-preparation');

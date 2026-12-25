@@ -1,3 +1,5 @@
+import {validStudio} from './2026-12-25-prompt-versions-v0.8.0.mjs';
+
 export function normalize(project) {
   if (project.videos) return project;
   return {
@@ -100,6 +102,7 @@ function validRun(run) {
       || !optional(run.sourceDuration,finite)
       || (run.subtitleStyle!==undefined&&!fields(run.subtitleStyle,{font:string,size:finite,color:string}))
       || !optional(run.native,validNative)
+      || !optional(run.promptStudio,validStudio)
       || !Array.isArray(run.shots) || !run.shots.length) return false;
   return run.shots.every((shot,index) => shot && Number.isFinite(shot.start) && Number.isFinite(shot.end)
     && shot.start === (index ? run.shots[index-1].end : start)
